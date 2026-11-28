@@ -218,6 +218,14 @@ signal	g11_need	:std_logic:='0';
 signal	g12_need	:std_logic:='0';
 signal	g13_need	:std_logic:='0';
 signal	t1_need	:std_logic:='0';
+signal	g00_hz	:std_logic:='0';
+signal	g01_hz	:std_logic:='0';
+signal	g02_hz	:std_logic:='0';
+signal	g03_hz	:std_logic:='0';
+signal	g10_hz	:std_logic:='0';
+signal	g11_hz	:std_logic:='0';
+signal	g12_hz	:std_logic:='0';
+signal	g13_hz	:std_logic:='0';
 signal	bcget		:std_logic;
 signal	rmw_rdat	:std_logic_vector(15 downto 0);
 
@@ -499,24 +507,7 @@ begin
 	bwcache_dirty <= '1' when waddrmin<=waddrmax else '0';
 	cpu_dirty_hazard <= '1' when sb_rd='1' and bwcache_dirty='1' and
 								 sb_addr(awidth-1 downto brsize)=bwaddr_sel else '0';
-	vid_hazard <= '1' when bwcache_dirty='1' and brsize<9 and (
-		(g00_rd='1' and g00_addr(awidth-1 downto 9)/=g00addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g00_addr(awidth-1 downto 9)) or
-		(g01_rd='1' and g01_addr(awidth-1 downto 9)/=g01addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g01_addr(awidth-1 downto 9)) or
-		(g02_rd='1' and g02_addr(awidth-1 downto 9)/=g02addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g02_addr(awidth-1 downto 9)) or
-		(g03_rd='1' and g03_addr(awidth-1 downto 9)/=g03addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g03_addr(awidth-1 downto 9)) or
-		(g10_rd='1' and g10_addr(awidth-1 downto 9)/=g10addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g10_addr(awidth-1 downto 9)) or
-		(g11_rd='1' and g11_addr(awidth-1 downto 9)/=g11addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g11_addr(awidth-1 downto 9)) or
-		(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g12_addr(awidth-1 downto 9)) or
-		(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh and
-		 bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g13_addr(awidth-1 downto 9))
-	) else '0';
+	vid_hazard <= '1' when bwcache_dirty='1' and brsize<9 and (g00_hz='1' or g01_hz='1' or g02_hz='1' or g03_hz='1' or g10_hz='1' or g11_hz='1' or g12_hz='1' or g13_hz='1') else '0';
 	
 	b_wdatm<=	b_wdat when b_wr/="00" else
 				(rmw_rdat and (not b_rmwmsk)) or (b_wdat and b_rmwmsk) when b_rmw/="00" else
@@ -751,6 +742,15 @@ begin
 				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh)then g12_need<='1'; else g12_need<='0'; end if;
 				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh)then g13_need<='1'; else g13_need<='0'; end if;
 				if(t1_rd='1' and t1_addr(awidth-3 downto 6)/=t1addrh)then t1_need<='1'; else t1_need<='0'; end if;
+				-- Hazard CPU/video registrado (mesmo retrato de 1 ciclo do gXX_need)
+				if(g00_rd='1' and g00_addr(awidth-1 downto 9)/=g00addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g00_addr(awidth-1 downto 9))then g00_hz<='1'; else g00_hz<='0'; end if;
+				if(g01_rd='1' and g01_addr(awidth-1 downto 9)/=g01addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g01_addr(awidth-1 downto 9))then g01_hz<='1'; else g01_hz<='0'; end if;
+				if(g02_rd='1' and g02_addr(awidth-1 downto 9)/=g02addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g02_addr(awidth-1 downto 9))then g02_hz<='1'; else g02_hz<='0'; end if;
+				if(g03_rd='1' and g03_addr(awidth-1 downto 9)/=g03addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g03_addr(awidth-1 downto 9))then g03_hz<='1'; else g03_hz<='0'; end if;
+				if(g10_rd='1' and g10_addr(awidth-1 downto 9)/=g10addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g10_addr(awidth-1 downto 9))then g10_hz<='1'; else g10_hz<='0'; end if;
+				if(g11_rd='1' and g11_addr(awidth-1 downto 9)/=g11addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g11_addr(awidth-1 downto 9))then g11_hz<='1'; else g11_hz<='0'; end if;
+				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g12_addr(awidth-1 downto 9))then g12_hz<='1'; else g12_hz<='0'; end if;
+				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g13_addr(awidth-1 downto 9))then g13_hz<='1'; else g13_hz<='0'; end if;
 				case RAM_STATE is
 				when ST_IDLE =>
 					if(refcount=0)then

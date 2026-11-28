@@ -309,8 +309,14 @@ begin
 	end process;
 
 	sp_clr<=bg0wr;
-	linenum_adj<=linenum;
-	sp_linenum<=('0' & linenum_adj)+"0000010000";
+	-- Linha de sprite registrada: vaddr so muda no hcomp e a primeira
+	-- comparacao (scan_check) ocorre no minimo 2 bordas depois.
+	process(clk) begin
+		if rising_edge(clk) then
+			linenum_adj<=linenum;
+			sp_linenum<=('0' & linenum)+"0000010000";
+		end if;
+	end process;
 
 	-- Scan sprite attributes in parallel with BG0/BG1.
 	process(clk,rstn)

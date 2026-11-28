@@ -11,6 +11,7 @@ port(
 	used   :in std_logic;
 	
 	nextno :out integer range 0 to blocks-1;
+	nextoh	:out std_logic_vector(blocks-1 downto 0);
 	currno :in  integer range 0 to blocks-1;
 	get    :in  std_logic;
 	
@@ -24,6 +25,11 @@ architecture rtl of cachesel is
 type prio_t is array (0 to blocks-1) of integer range 0 to blocks-1;
 signal prio	:prio_t;
 begin
+	-- Bloco vitima em one-hot: prio e permutacao de 0..blocks-1,
+	-- entao exatamente um bloco tem prio=blocks-1 (o mesmo de nextno).
+	gvict: for i in 0 to blocks-1 generate
+		nextoh(i)<='1' when prio(i)=blocks-1 else '0';
+	end generate;
 	process(clk,rstn)
 	variable tmp	:integer range 0 to blocks-1;
 	begin

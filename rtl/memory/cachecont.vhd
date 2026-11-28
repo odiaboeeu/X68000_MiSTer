@@ -207,6 +207,7 @@ signal	braddrnone	:std_logic;
 signal	bcreadno	:integer range 0 to brblocks-1;
 signal	bcread		:std_logic;
 signal	bcnext		:integer range 0 to brblocks-1;
+signal	bcnextoh	:std_logic_vector(brblocks-1 downto 0);
 signal	bcget		:std_logic;
 signal	rmw_rdat	:std_logic_vector(15 downto 0);
 
@@ -457,6 +458,7 @@ port(
 	used	:in std_logic;
 	
 	nextno	:out integer range 0 to blocks-1;
+	nextoh	:out std_logic_vector(blocks-1 downto 0);
 	currno	:in integer range 0 to blocks-1;
 	get		:in std_logic;
 	
@@ -573,6 +575,7 @@ begin
 		used	=>bcread,
 		
 		nextno	=>bcnext,
+		nextoh	=>bcnextoh,
 		currno	=>brcache_sel,
 		get		=>bcget,
 		
@@ -770,8 +773,12 @@ begin
 							braddr(brcache_sel)<='0' & b_addr(awidth-1 downto brsize);
 						else
 							brcache_sel<=bcnext;
-							braddr(bcnext)<='0' & b_addr(awidth-1 downto brsize);
-							brcache_clr(bcnext)<='1';
+							for i in 0 to brblocks-1 loop
+								if(bcnextoh(i)='1')then
+									braddr(i)<='0' & b_addr(awidth-1 downto brsize);
+									brcache_clr(i)<='1';
+								end if;
+							end loop;
 							bcget<='1';
 						end if;
 						ramrd<='1';
@@ -985,8 +992,12 @@ begin
 							braddr(brcache_sel)<='0' & b_addr(awidth-1 downto brsize);
 						else
 							brcache_sel<=bcnext;
-							braddr(bcnext)<='0' & b_addr(awidth-1 downto brsize);
-							brcache_clr(bcnext)<='1';
+							for i in 0 to brblocks-1 loop
+								if(bcnextoh(i)='1')then
+									braddr(i)<='0' & b_addr(awidth-1 downto brsize);
+									brcache_clr(i)<='1';
+								end if;
+							end loop;
 							bcget<='1';
 						end if;
 						ramrd<='1';

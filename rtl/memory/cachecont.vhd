@@ -208,6 +208,16 @@ signal	bcreadno	:integer range 0 to brblocks-1;
 signal	bcread		:std_logic;
 signal	bcnext		:integer range 0 to brblocks-1;
 signal	bcnextoh	:std_logic_vector(brblocks-1 downto 0);
+signal	g00_need	:std_logic:='0';
+signal	g01_need	:std_logic:='0';
+signal	g02_need	:std_logic:='0';
+signal	g03_need	:std_logic:='0';
+signal	t0_need	:std_logic:='0';
+signal	g10_need	:std_logic:='0';
+signal	g11_need	:std_logic:='0';
+signal	g12_need	:std_logic:='0';
+signal	g13_need	:std_logic:='0';
+signal	t1_need	:std_logic:='0';
 signal	bcget		:std_logic;
 signal	rmw_rdat	:std_logic_vector(15 downto 0);
 
@@ -730,6 +740,17 @@ begin
 				end if;
 				lfec_rd:=lfec_rd(1 downto 0) & fec_rd;
 				lfec_wr:=lfec_wr(1 downto 0) & fec_wr;
+				-- Troca de pagina de video registrada (tira os comparadores do cone de enable do ST_IDLE)
+				if(g00_rd='1' and g00_addr(awidth-1 downto 9)/=g00addrh)then g00_need<='1'; else g00_need<='0'; end if;
+				if(g01_rd='1' and g01_addr(awidth-1 downto 9)/=g01addrh)then g01_need<='1'; else g01_need<='0'; end if;
+				if(g02_rd='1' and g02_addr(awidth-1 downto 9)/=g02addrh)then g02_need<='1'; else g02_need<='0'; end if;
+				if(g03_rd='1' and g03_addr(awidth-1 downto 9)/=g03addrh)then g03_need<='1'; else g03_need<='0'; end if;
+				if(t0_rd='1' and t0_addr(awidth-3 downto 6)/=t0addrh)then t0_need<='1'; else t0_need<='0'; end if;
+				if(g10_rd='1' and g10_addr(awidth-1 downto 9)/=g10addrh)then g10_need<='1'; else g10_need<='0'; end if;
+				if(g11_rd='1' and g11_addr(awidth-1 downto 9)/=g11addrh)then g11_need<='1'; else g11_need<='0'; end if;
+				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh)then g12_need<='1'; else g12_need<='0'; end if;
+				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh)then g13_need<='1'; else g13_need<='0'; end if;
+				if(t1_rd='1' and t1_addr(awidth-3 downto 6)/=t1addrh)then t1_need<='1'; else t1_need<='0'; end if;
 				case RAM_STATE is
 				when ST_IDLE =>
 					if(refcount=0)then
@@ -806,7 +827,7 @@ begin
 						ramwr<='1';
 						vidcount<=0;
 						RAM_STATE<=ST_BWRITE;
-					elsif(g00_addr(awidth-1 downto 9)/=g00addrh and g00_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g00_need='1' and vidcount<2 and rambusy='0')then
 						g00addrh<=g00_addr(awidth-1 downto 9);
 						if(g00_addr(awidth-1 downto 9)=g01_addr(awidth-1 downto 9))then
 							g01addrh<=g00_addr(awidth-1 downto 9);
@@ -824,7 +845,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g01_addr(awidth-1 downto 9)/=g01addrh and g01_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g01_need='1' and vidcount<2 and rambusy='0')then
 						g01addrh<=g01_addr(awidth-1 downto 9);
 						ramaddrh<=g01_addr(awidth-1 downto 9) & '0';
 						RAM_STATE<=ST_G01READ;
@@ -833,7 +854,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g02_addr(awidth-1 downto 9)/=g02addrh and g02_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g02_need='1' and vidcount<2 and rambusy='0')then
 						g02addrh<=g02_addr(awidth-1 downto 9);
 						if(g02_addr(awidth-1 downto 9)=g03_addr(awidth-1 downto 9))then
 							g03addrh<=g02_addr(awidth-1 downto 9);
@@ -845,7 +866,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g03_addr(awidth-1 downto 9)/=g03addrh and g03_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g03_need='1' and vidcount<2 and rambusy='0')then
 						g03addrh<=g03_addr(awidth-1 downto 9);
 						ramaddrh<=g03_addr(awidth-1 downto 9) & '0';
 						RAM_STATE<=ST_G03READ;
@@ -854,7 +875,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(t0_addr(awidth-3 downto 6)/=t0addrh and t0_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(t0_need='1' and vidcount<2 and rambusy='0')then
 						t0addrh<=t0_addr(awidth-3 downto 6);
 						ramaddrh<=t0_addr(awidth-3downto 6);
 						RAM_STATE<=ST_T0READ;
@@ -862,7 +883,7 @@ begin
 						ramendaddr<=(others=>'0');
 						ramrd<='1';
 						vidcount<=vidcount+1;
-					elsif(g10_addr(awidth-1 downto 9)/=g10addrh and g10_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g10_need='1' and vidcount<2 and rambusy='0')then
 						g10addrh<=g10_addr(awidth-1 downto 9);
 						if(g10_addr(awidth-1 downto 9)=g11_addr(awidth-1 downto 9))then
 							g11addrh<=g10_addr(awidth-1 downto 9);
@@ -880,7 +901,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g11_addr(awidth-1 downto 9)/=g11addrh and g11_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g11_need='1' and vidcount<2 and rambusy='0')then
 						g11addrh<=g11_addr(awidth-1 downto 9);
 						ramaddrh<=g11_addr(awidth-1 downto 9) & '0';
 						RAM_STATE<=ST_G11READ;
@@ -889,7 +910,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g12_addr(awidth-1 downto 9)/=g12addrh and g12_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g12_need='1' and vidcount<2 and rambusy='0')then
 						g12addrh<=g12_addr(awidth-1 downto 9);
 						if(g12_addr(awidth-1 downto 9)=g13_addr(awidth-1 downto 9))then
 							g13addrh<=g12_addr(awidth-1 downto 9);
@@ -901,7 +922,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(g13_addr(awidth-1 downto 9)/=g13addrh and g13_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(g13_need='1' and vidcount<2 and rambusy='0')then
 						g13addrh<=g13_addr(awidth-1 downto 9);
 						ramaddrh<=g13_addr(awidth-1 downto 9) & '0';
 						RAM_STATE<=ST_G13READ;
@@ -910,7 +931,7 @@ begin
 						ramrd<='1';
 						vidcount<=vidcount+1;
 						dual_phase<='0';
-					elsif(t1_addr(awidth-3 downto 6)/=t1addrh and t1_rd='1' and vidcount<2 and rambusy='0')then
+					elsif(t1_need='1' and vidcount<2 and rambusy='0')then
 						t1addrh<=t1_addr(awidth-3 downto 6);
 						ramaddrh<=t1_addr(awidth-3downto 6);
 						RAM_STATE<=ST_T1READ;

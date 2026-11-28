@@ -284,6 +284,7 @@ signal	dma_udsn		:std_logic;
 signal	dma_ldsn		:std_logic;
 signal	dma_odat	:std_logic_vector(15 downto 0);
 signal	dma_doe		:std_logic;
+signal	wbus		:std_logic_vector(15 downto 0);	-- barramento de escrita (so mestres)
 
 -- for graphics line buffer
 signal	LRAMSEL	:std_logic;
@@ -3066,6 +3067,10 @@ begin
 
 	abus<=	dma_addr when dma_bconte='1' else int_addr;
 
+	-- Dado de escrita vem apenas do mestre do barramento (DMAC ou MPU),
+	-- nunca do mux de leitura. Equivalente a dbus em todo ciclo de escrita.
+	wbus<=	dma_odat	when dma_doe='1' else mpu_od;
+
 	dbus<=	dma_odat			when dma_doe='1' else
 			mpu_od				when mpu_oe='1' and dma_bconte='0' else
 			m_odat				when m_doe='1' else
@@ -3110,7 +3115,7 @@ begin
 	MMP	:X68mmapCV port map(
 		m_addr	=>abus(23 downto 0),
 		m_rdat	=>m_odat,
-		m_wdat	=>dbus,
+		m_wdat	=>wbus,
 		m_doe	=>m_doe,
 		m_uds	=>b_udsn,
 		m_lds	=>b_ldsn,

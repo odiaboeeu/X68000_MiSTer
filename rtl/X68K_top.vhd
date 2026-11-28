@@ -294,6 +294,9 @@ signal	LBUFWR	:std_logic;
 signal	LBUFADR_Q	:std_logic_vector(9 downto 0);
 signal	LBUFWD_Q	:std_logic_vector(15 downto 0);
 signal	LBUFWR0_Q,LBUFWR1_Q	:std_logic;
+signal	LBUFADR_Q2	:std_logic_vector(9 downto 0);
+signal	LBUFWD_Q2	:std_logic_vector(15 downto 0);
+signal	LBUFWR0_Q2,LBUFWR1_Q2	:std_logic;	-- 2o estagio do line buffer (timing do compositor)
 signal	LVIDADR	:std_logic_vector(9 downto 0);
 signal	LVIDRD0	:std_logic_vector(15 downto 0);
 signal	LVIDRD1	:std_logic_vector(15 downto 0);
@@ -3660,20 +3663,27 @@ begin
 			if render_rstn='0' then
 				LBUFWR0_Q <= '0';
 				LBUFWR1_Q <= '0';
+				LBUFWR0_Q2 <= '0';
+				LBUFWR1_Q2 <= '0';
 			else
 				LBUFADR_Q <= LBUFADR;
 				LBUFWD_Q  <= LBUFWD;
 				LBUFWR0_Q <= LBUFWR and LRAMSEL;
 				LBUFWR1_Q <= LBUFWR and (not LRAMSEL);
+				-- Segundo estagio: endereco, dado e selecao de buffer atrasam juntos
+				LBUFADR_Q2 <= LBUFADR_Q;
+				LBUFWD_Q2  <= LBUFWD_Q;
+				LBUFWR0_Q2 <= LBUFWR0_Q;
+				LBUFWR1_Q2 <= LBUFWR1_Q;
 			end if;
 		end if;
 	end process;
     VLBUF0 :x68k_scanline_ram port map(
-        wrclk=>vidclk, rdclk=>scanclk, wren=>LBUFWR0_Q and render_rstn,
-        wraddr=>LBUFADR_Q, rdaddr=>LVIDADR, data=>LBUFWD_Q, q=>LVIDRD0);
+        wrclk=>vidclk, rdclk=>scanclk, wren=>LBUFWR0_Q2 and render_rstn,
+        wraddr=>LBUFADR_Q2, rdaddr=>LVIDADR, data=>LBUFWD_Q2, q=>LVIDRD0);
     VLBUF1 :x68k_scanline_ram port map(
-        wrclk=>vidclk, rdclk=>scanclk, wren=>LBUFWR1_Q and render_rstn,
-        wraddr=>LBUFADR_Q, rdaddr=>LVIDADR, data=>LBUFWD_Q, q=>LVIDRD1);
+        wrclk=>vidclk, rdclk=>scanclk, wren=>LBUFWR1_Q2 and render_rstn,
+        wraddr=>LBUFADR_Q2, rdaddr=>LVIDADR, data=>LBUFWD_Q2, q=>LVIDRD1);
     LVIDRD<=LVIDRD0 when scan_lsel='1' else LVIDRD1;
 
 	vreg	:vcreg port map(

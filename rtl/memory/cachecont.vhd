@@ -206,6 +206,8 @@ signal	brmwack		:std_logic;
 signal	braddrnone	:std_logic;
 signal	bcreadno	:integer range 0 to brblocks-1;
 signal	bcread		:std_logic;
+signal	bcread_q	:std_logic:='0';
+signal	bcreadno_q	:integer range 0 to brblocks-1:=0;
 signal	bcnext		:integer range 0 to brblocks-1;
 signal	bcnextoh	:std_logic_vector(brblocks-1 downto 0);
 signal	g00_need	:std_logic:='0';
@@ -580,8 +582,8 @@ begin
 	end process;
 
 	csel:cachesel generic map(brblocks) port map(
-		useno	=>bcreadno,
-		used	=>bcread,
+		useno	=>bcreadno_q,
+		used	=>bcread_q,
 		
 		nextno	=>bcnext,
 		nextoh	=>bcnextoh,
@@ -1381,6 +1383,16 @@ begin
 		elsif rising_edge(sclk) then
 			if (sys_ce = '1') then
 				b_ack_q<=backx;
+			end if;
+		end if;
+	end process;
+	-- Atualizacao do LRU atrasada 1 ciclo: tira a comparacao de tag do cone do prio.
+	-- O brack fica ativo durante toda a leitura e a atualizacao e idempotente.
+	process(rclk)begin
+		if rising_edge(rclk) then
+			if(ram_ce='1')then
+				bcread_q<=bcread;
+				bcreadno_q<=bcreadno;
 			end if;
 		end if;
 	end process;

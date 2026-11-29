@@ -226,6 +226,14 @@ signal	g10_hz	:std_logic:='0';
 signal	g11_hz	:std_logic:='0';
 signal	g12_hz	:std_logic:='0';
 signal	g13_hz	:std_logic:='0';
+signal	g0_clneed	:std_logic:='0';
+signal	g0_caddr_q	:std_logic_vector(awidth-1 downto 8);
+signal	g1_clneed	:std_logic:='0';
+signal	g1_caddr_q	:std_logic_vector(awidth-1 downto 8);
+signal	g2_clneed	:std_logic:='0';
+signal	g2_caddr_q	:std_logic_vector(awidth-1 downto 8);
+signal	g3_clneed	:std_logic:='0';
+signal	g3_caddr_q	:std_logic_vector(awidth-1 downto 8);
 signal	bcget		:std_logic;
 signal	rmw_rdat	:std_logic_vector(15 downto 0);
 
@@ -751,6 +759,15 @@ begin
 				if(g11_rd='1' and g11_addr(awidth-1 downto 9)/=g11addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g11_addr(awidth-1 downto 9))then g11_hz<='1'; else g11_hz<='0'; end if;
 				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g12_addr(awidth-1 downto 9))then g12_hz<='1'; else g12_hz<='0'; end if;
 				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g13_addr(awidth-1 downto 9))then g13_hz<='1'; else g13_hz<='0'; end if;
+				-- Fast clear: flag e endereco registrados juntos (mesmo retrato de 1 ciclo)
+				if(g0_caddr/=g0caddrh and g0_clear='1')then g0_clneed<='1'; else g0_clneed<='0'; end if;
+				g0_caddr_q<=g0_caddr;
+				if(g1_caddr/=g1caddrh and g1_clear='1')then g1_clneed<='1'; else g1_clneed<='0'; end if;
+				g1_caddr_q<=g1_caddr;
+				if(g2_caddr/=g2caddrh and g2_clear='1')then g2_clneed<='1'; else g2_clneed<='0'; end if;
+				g2_caddr_q<=g2_caddr;
+				if(g3_caddr/=g3caddrh and g3_clear='1')then g3_clneed<='1'; else g3_clneed<='0'; end if;
+				g3_caddr_q<=g3_caddr;
 				case RAM_STATE is
 				when ST_IDLE =>
 					if(refcount=0)then
@@ -1024,29 +1041,29 @@ begin
 						ramrd<='1';
 						vidcount<=0;
 						RAM_STATE<=ST_BREAD;
-					elsif(((g0_caddr/=g0caddrh and g0_clear='1') or
-					       (g1_caddr/=g1caddrh and g1_clear='1') or
-					       (g2_caddr/=g2caddrh and g2_clear='1') or
-					       (g3_caddr/=g3caddrh and g3_clear='1')) and rambusy='0')then
-						if g0_caddr/=g0caddrh and g0_clear='1' then clraddr:=g0_caddr;
-						elsif g1_caddr/=g1caddrh and g1_clear='1' then clraddr:=g1_caddr;
-						elsif g2_caddr/=g2caddrh and g2_clear='1' then clraddr:=g2_caddr;
-						else clraddr:=g3_caddr; end if;
+					elsif(((g0_clneed='1') or
+					       (g1_clneed='1') or
+					       (g2_clneed='1') or
+					       (g3_clneed='1')) and rambusy='0')then
+						if g0_clneed='1' then clraddr:=g0_caddr_q;
+						elsif g1_clneed='1' then clraddr:=g1_caddr_q;
+						elsif g2_clneed='1' then clraddr:=g2_caddr_q;
+						else clraddr:=g3_caddr_q; end if;
 						clrmask:=(others=>'0'); clrplanes:=(others=>'0');
-						if g0_caddr/=g0caddrh and g0_clear='1' and g0_caddr(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
-							g0caddrh<=g0_caddr; clrplanes(0):='1';
+						if g0_clneed='1' and g0_caddr_q(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
+							g0caddrh<=g0_caddr_q; clrplanes(0):='1';
 							clrmask:=clrmask or x"000F";
 						end if;
-						if g1_caddr/=g1caddrh and g1_clear='1' and g1_caddr(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
-							g1caddrh<=g1_caddr; clrplanes(1):='1';
+						if g1_clneed='1' and g1_caddr_q(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
+							g1caddrh<=g1_caddr_q; clrplanes(1):='1';
 							clrmask:=clrmask or x"00F0";
 						end if;
-						if g2_caddr/=g2caddrh and g2_clear='1' and g2_caddr(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
-							g2caddrh<=g2_caddr; clrplanes(2):='1';
+						if g2_clneed='1' and g2_caddr_q(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
+							g2caddrh<=g2_caddr_q; clrplanes(2):='1';
 							clrmask:=clrmask or x"0F00";
 						end if;
-						if g3_caddr/=g3caddrh and g3_clear='1' and g3_caddr(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
-							g3caddrh<=g3_caddr; clrplanes(3):='1';
+						if g3_clneed='1' and g3_caddr_q(awidth-1 downto 9)=clraddr(awidth-1 downto 9) then
+							g3caddrh<=g3_caddr_q; clrplanes(3):='1';
 							clrmask:=clrmask or x"F000";
 						end if;
 

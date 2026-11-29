@@ -154,6 +154,7 @@ signal	bwcache_sel	:std_logic;
 type braddr_t is array(brblocks-1 downto 0) of std_logic_vector(awidth-brsize downto 0);
 signal	braddr		:braddr_t;
 signal	braddr_sel	:std_logic_vector(awidth-brsize downto 0);
+signal	braddr_sel_q	:std_logic_vector(awidth-brsize downto 0);
 signal	brwr		:std_logic_vector(brblocks-1 downto 0);
 type brwrb_t is array(brblocks-1 downto 0) of std_logic_vector(1 downto 0);
 signal	brwrb		:brwrb_t;
@@ -512,6 +513,15 @@ end component;
 begin
 
 	braddr_sel<=braddr(brcache_sel);
+	-- Pagina do bloco de leitura registrada para a mesclagem com a cache de escrita.
+	-- So muda na aceitacao do ST_IDLE; o lado da cache de escrita continua ao vivo.
+	process(rclk)begin
+		if rising_edge(rclk) then
+			if(ram_ce='1')then
+				braddr_sel_q<=braddr_sel;
+			end if;
+		end if;
+	end process;
 
 	bwaddr_sel<=bwaddr0 when bwcache_sel='0' else bwaddr1;
 	bwcache_dirty <= '1' when waddrmin<=waddrmax else '0';
@@ -1315,10 +1325,10 @@ begin
 	end generate;
 
 
-	brwdath<=	bwwdat(15 downto 8) when braddr_sel=('0' & bwaddr_sel) and bwwes(1)='1' else
+	brwdath<=	bwwdat(15 downto 8) when braddr_sel_q=('0' & bwaddr_sel) and bwwes(1)='1' else
 				ramrdat(15 downto 8);
 				
-	brwdatl<=	bwwdat(7 downto 0) when braddr_sel=('0' & bwaddr_sel) and bwwes(0)='1' else
+	brwdatl<=	bwwdat(7 downto 0) when braddr_sel_q=('0' & bwaddr_sel) and bwwes(0)='1' else
 				ramrdat(7 downto 0);
 	
 	

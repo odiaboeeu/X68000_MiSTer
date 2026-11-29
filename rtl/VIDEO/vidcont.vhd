@@ -217,6 +217,15 @@ signal	vaddrmod:std_logic_vector(9 downto 0);
 
 signal	hadly2	:std_logic_vector(9 downto 0);
 signal	hadly1	:std_logic_vector(9 downto 0);
+signal	g0_rdat_m,g1_rdat_m,g2_rdat_m,g3_rdat_m	:std_logic_vector(15 downto 0);
+signal	g1hodly0,g2hodly0,g3hodly0	:std_logic_vector(3 downto 0);
+signal	datseld0	:std_logic_vector(1 downto 0);
+signal	t_ddat_q	:std_logic_vector(3 downto 0);
+signal	sprite_in_q	:std_logic_vector(7 downto 0);
+signal	hadly3	:std_logic_vector(9 downto 0);
+signal	lvviden2	:std_logic:='0';
+signal	lhviden2	:std_logic;
+signal	lbwr_i	:std_logic:='0';
 signal	thodly1	:std_logic_vector(3 downto 0);
 signal	g1hodly1:std_logic_vector(3 downto 0);
 signal	g2hodly1:std_logic_vector(3 downto 0);
@@ -465,15 +474,15 @@ begin
 				hadly2<=hadly1;
 				hadly1<=haddr;
 				thodly1<=thaddr_offset(3 downto 0);
-				g1hodly1<=g1haddr_offset(3 downto 0);
-				g2hodly1<=g2haddr_offset(3 downto 0);
-				g3hodly1<=g3haddr_offset(3 downto 0);
-				datseld<=datsel;
+				g1hodly0<=g1haddr_offset(3 downto 0);
+				g2hodly0<=g2haddr_offset(3 downto 0);
+				g3hodly0<=g3haddr_offset(3 downto 0);
+				datseld0<=datsel;
 				lhviden<=hviden;
 				exbitd<=exbit;
 				sp_exbitd<=sp_exbit;
-				sprite_ind<=sprite_in;
-				t_ddatd<=t_ddat;
+				sprite_ind<=sprite_in_q;
+				t_ddatd<=t_ddat_q;
 				gcode1_d<=gcode1_raw;
 				gfirst_nonzero_d<=gfirst_nonzero_raw;
 				gsecond_nonzero_d<=gsecond_nonzero_raw;
@@ -965,7 +974,7 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 				raster<=(others=>'0');
 				rint_reg<='0';
 				rintline_prev<=(others=>'0');
-				lbwr<='0';
+				lbwr_i<='0';
 				nxt_trd<='0';
 				nxt_g0rd<='0';
 				nxt_g1rd<='0';
@@ -994,7 +1003,7 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 				gclrendrq<='0';
 				gclr_interlace_second<='0';
 			elsif (vid_ce = '1') then
-				lbwr<='0';
+				lbwr_i<='0';
 				if(gclrbgn='1' and gclrbusyb='0')then
 					gclrbgnrq<='1';
 				elsif(gclrend='1')then
@@ -1133,7 +1142,7 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 							hvwidth:=(others=>'0');
 						end if;
 						haddr<=haddr+"0000000001";
-						lbwr<='1';
+						lbwr_i<='1';
 						if(haddr=hvwidth)then -- hres(1)='1' and
 							hviden<='0';
 						end if;
@@ -1221,8 +1230,8 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 				'1' when gmode="00" and exon='1' and gpalin=x"0000" and gpalin2/=x"0000" else
 				'0' when gpalin_eff=x"0000" else
 				'1';
-	tpalno<="0000" & t_ddat;
-	spalno<=sprite_in;
+	tpalno<="0000" & t_ddat_q;
+	spalno<=sprite_in_q;
 	
 	mixg<=	('0' & mixsrc(15 downto 11)) + ('0' & gpalin(15 downto 11));
 	mixr<=	('0' & mixsrc(10 downto  6)) + ('0' & gpalin(10 downto  6));
@@ -1340,11 +1349,33 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 			out_valid => open
 		);
 
-	lbwdat <= (others=>'0') when lvviden='0' or lhviden='0' else
+	lbwdat <= (others=>'0') when lvviden2='0' or lhviden2='0' else
 		lbwdat_ref when ref_compositor else
 		lbwdat_legacy;
 
-	lbaddr<=hadly2;
+	-- Estagio extra na entrada da cadeia de pixel grafico: registra a saida das caches de GVRAM
+	-- e atrasa 1 ciclo tudo o que anda em paralelo (hodly, datsel, texto, sprite, hadly, hviden, lbwr).
+	process(vidclk)begin
+		if rising_edge(vidclk) then
+			if (vid_ce = '1') then
+				g0_rdat<=g0_rdat_m;
+				g1_rdat<=g1_rdat_m;
+				g2_rdat<=g2_rdat_m;
+				g3_rdat<=g3_rdat_m;
+				g1hodly1<=g1hodly0;
+				g2hodly1<=g2hodly0;
+				g3hodly1<=g3hodly0;
+				datseld<=datseld0;
+				t_ddat_q<=t_ddat;
+				sprite_in_q<=sprite_in;
+				hadly3<=hadly2;
+				lhviden2<=lhviden;
+							lvviden2<=lvviden;
+				lbwr<=lbwr_i;
+			end if;
+		end if;
+	end process;
+	lbaddr<=hadly3;
 	
 	g00_addr<=	g_base(arange-1 downto 18) & nxt_g0addr	when ramsel='0' else
 					g_base(arange-1 downto 18) & cur_g0addr;
@@ -1370,16 +1401,16 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 	g1_caddr<=	g_base(arange-1 downto 18) & nxt_g0addr(17 downto 8) when memres='1' else g_base(arange-1 downto 18) & nxt_g1addr(17 downto 8);
 	g2_caddr<=	g_base(arange-1 downto 18) & nxt_g0addr(17 downto 8) when memres='1' else g_base(arange-1 downto 18) & nxt_g2addr(17 downto 8);
 	g3_caddr<=	g_base(arange-1 downto 18) & nxt_g0addr(17 downto 8) when memres='1' else g_base(arange-1 downto 18) & nxt_g3addr(17 downto 8);
-	g0_rdat<=	(others=>'0') when cur_g0rd='0' else
+	g0_rdat_m<=	(others=>'0') when cur_g0rd='0' else
 					g10_rdat	when ramsel='0' else
 					g00_rdat;
-	g1_rdat<=	(others=>'0') when cur_g1rd='0' else
+	g1_rdat_m<=	(others=>'0') when cur_g1rd='0' else
 					g11_rdat	when ramsel='0' else
 					g01_rdat;
-	g2_rdat<=	(others=>'0') when cur_g2rd='0' else
+	g2_rdat_m<=	(others=>'0') when cur_g2rd='0' else
 					g12_rdat	when ramsel='0' else
 					g02_rdat;
-	g3_rdat<=	(others=>'0') when cur_g3rd='0' else
+	g3_rdat_m<=	(others=>'0') when cur_g3rd='0' else
 					g13_rdat	when ramsel='0' else
 					g03_rdat;
 	t_rdat0<=	(others=>'0') when cur_trd='0' else

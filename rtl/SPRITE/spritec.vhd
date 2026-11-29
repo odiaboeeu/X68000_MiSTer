@@ -192,8 +192,8 @@ begin
 	bg_xmod<=	bg0hoff+('0' & bg_x)     when state=st_BG0 else
 				bg1hoff+('0' & bg_x) when state=st_BG1 else
 				(others=>'0');
-	bg_ymod<=	bg0voff+('0' & linenum)     when state=st_BG0 else
-				bg1voff+('0' & linenum) when state=st_BG1 else
+	bg_ymod<=	bg0voff+('0' & linenum_adj)     when state=st_BG0 else
+				bg1voff+('0' & linenum_adj) when state=st_BG1 else
 				(others=>'0');
 	bgaddrr0<=	bg_asel & bg_ymod(8 downto 3) & bg_xmod(8 downto 3);
 	bgaddrr1<=	bg_asel & bg_ymod(9 downto 4) & bg_xmod(9 downto 4);

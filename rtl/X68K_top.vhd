@@ -3689,7 +3689,7 @@ begin
 	vreg	:vcreg port map(
 		addr	=>abus(23 downto 0),
 		rdat	=>vr_rdat,
-		wdat	=>dbus,
+		wdat	=>wbus,
 		rd		=>b_rd,
 		wr		=>b_wr,
 		doe		=>vr_doe,
@@ -4007,7 +4007,7 @@ begin
 		addr	=>abus(23 downto 0),
 		b_rd	=>b_rd,
 		b_wr	=>b_wr,
-		wrdat	=>dbus,
+		wrdat	=>wbus,
 		rddat	=>spreg_rdat,
 		datoe	=>spreg_doe,
 
@@ -4047,7 +4047,7 @@ begin
 		addr	=>abus(23 downto 0),
 		b_rd	=>b_rd,
 		b_wr	=>b_wr,
-		wrdat	=>dbus,
+		wrdat	=>wbus,
 		rddat	=>spram_rdat,
 		datoe	=>spram_doe,
 		
@@ -4074,7 +4074,7 @@ begin
 	tpal	:txtpal port map(
 		cs		=>tpal_cs,
 		addr	=>abus(8 downto 1),
-		wdat	=>dbus,
+		wdat	=>wbus,
 		rdat	=>tpal_rdat,
 		datoe	=>tpal_doe,
 		rd		=>b_rd,
@@ -4117,7 +4117,7 @@ begin
 	spal	:txtpal port map(
 		cs		=>tpal_cs,
 		addr	=>abus(8 downto 1),
-		wdat	=>dbus,
+		wdat	=>wbus,
 		rdat	=>open,
 		datoe	=>open,
 		rd		=>'0',
@@ -4141,7 +4141,7 @@ begin
 	gpal	:grpal port map(
 		cs		=>gpal_cs,
 		addr	=>abus(8 downto 1),
-		wdat	=>dbus,
+		wdat	=>wbus,
 		rdat	=>gpal_rdat,
 		datoe	=>gpal_doe,
 		rd		=>b_rd,

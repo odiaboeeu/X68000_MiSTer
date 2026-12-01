@@ -284,7 +284,7 @@ signal	dma_udsn		:std_logic;
 signal	dma_ldsn		:std_logic;
 signal	dma_odat	:std_logic_vector(15 downto 0);
 signal	dma_doe		:std_logic;
-signal	wbus		:std_logic_vector(15 downto 0);	-- barramento de escrita (so mestres)
+signal	wbus		:std_logic_vector(15 downto 0);	-- write bus (bus masters only)
 
 -- for graphics line buffer
 signal	LRAMSEL	:std_logic;
@@ -296,7 +296,7 @@ signal	LBUFWD_Q	:std_logic_vector(15 downto 0);
 signal	LBUFWR0_Q,LBUFWR1_Q	:std_logic;
 signal	LBUFADR_Q2	:std_logic_vector(9 downto 0);
 signal	LBUFWD_Q2	:std_logic_vector(15 downto 0);
-signal	LBUFWR0_Q2,LBUFWR1_Q2	:std_logic;	-- 2o estagio do line buffer (timing do compositor)
+signal	LBUFWR0_Q2,LBUFWR1_Q2	:std_logic;	-- line buffer 2nd stage (compositor timing)
 signal	LVIDADR	:std_logic_vector(9 downto 0);
 signal	LVIDRD0	:std_logic_vector(15 downto 0);
 signal	LVIDRD1	:std_logic_vector(15 downto 0);
@@ -3070,8 +3070,8 @@ begin
 
 	abus<=	dma_addr when dma_bconte='1' else int_addr;
 
-	-- Dado de escrita vem apenas do mestre do barramento (DMAC ou MPU),
-	-- nunca do mux de leitura. Equivalente a dbus em todo ciclo de escrita.
+	-- Write data comes only from the bus master (DMAC or MPU),
+	-- never from the read mux. Equal to dbus on every write cycle.
 	wbus<=	dma_odat	when dma_doe='1' else mpu_od;
 
 	dbus<=	dma_odat			when dma_doe='1' else
@@ -3670,7 +3670,7 @@ begin
 				LBUFWD_Q  <= LBUFWD;
 				LBUFWR0_Q <= LBUFWR and LRAMSEL;
 				LBUFWR1_Q <= LBUFWR and (not LRAMSEL);
-				-- Segundo estagio: endereco, dado e selecao de buffer atrasam juntos
+				-- Second stage: address, data and buffer select are delayed together
 				LBUFADR_Q2 <= LBUFADR_Q;
 				LBUFWD_Q2  <= LBUFWD_Q;
 				LBUFWR0_Q2 <= LBUFWR0_Q;
@@ -4676,7 +4676,8 @@ begin
 	begin
 		if(srstn='0')then
 			opm_wstate<=0;
-		elsif(sndclk' event and sndclk='1' and opm_ce(0) = '1')then
+		elsif(sndclk' event and sndclk='1')then
+			if(opm_ce(0) = '1')then
 			case opm_wstate is
 			when 0 =>
 				if(opm_csn='0' and (b_wrn(0)='0' or b_rdn='0'))then
@@ -4693,6 +4694,7 @@ begin
 			when others =>
 				opm_wstate<=0;
 			end case;
+			end if;
 		end if;
 	end process;
 	

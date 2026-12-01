@@ -935,6 +935,8 @@ begin
 	sEXM<='1' when (execstate/=es_IDLE and ND='1') else '0';
 	ST0<=sIC &sSE & sEC & sNR & sHD & sUS;
 	ST1<=sEN & '0' & sDE & sOR & '0' & sND & sNW & sMA;
+	sSN<='0';	-- ST2 SN (scan not satisfied): scan commands not implemented
+	sBC<='0';	-- ST2 BC (bad cylinder): never reported
 	ST2<='0' & sCM & sDD & sWC & sSH & sSN & sBC & sMD;
 	ST3<='0' & not WPRT & not READYn & not track0ns & sideb & HD & uselb;
 	MSR<=sRQM & sDIO & sEXM & sCB & sDxB;

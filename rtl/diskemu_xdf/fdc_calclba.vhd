@@ -42,6 +42,7 @@ begin
 	trackaddr<=track*"10"*sects*vsectsize;
 	addr<=spos+sectaddr+headaddr+trackaddr;
 	lba(11 downto 0)<=addr(20 downto 9);
+	lba(31 downto 12)<=(others=>'0');
 	lbapos<=addr(8 downto 0);
 end rtl;
 

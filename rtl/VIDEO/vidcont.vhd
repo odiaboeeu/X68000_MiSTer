@@ -1353,8 +1353,8 @@ g80_ddat<=	g1_rdat( 7 downto 4) & g0_rdat( 3 downto 0);
 		lbwdat_ref when ref_compositor else
 		lbwdat_legacy;
 
-	-- Estagio extra na entrada da cadeia de pixel grafico: registra a saida das caches de GVRAM
-	-- e atrasa 1 ciclo tudo o que anda em paralelo (hodly, datsel, texto, sprite, hadly, hviden, lbwr).
+	-- Extra stage at the input of the graphics pixel chain: registers the GVRAM cache output
+	-- and delays everything in parallel by 1 cycle (hodly, datsel, text, sprite, hadly, hviden, lbwr).
 	process(vidclk)begin
 		if rising_edge(vidclk) then
 			if (vid_ce = '1') then

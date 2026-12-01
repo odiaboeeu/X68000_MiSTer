@@ -513,8 +513,8 @@ end component;
 begin
 
 	braddr_sel<=braddr(brcache_sel);
-	-- Pagina do bloco de leitura registrada para a mesclagem com a cache de escrita.
-	-- So muda na aceitacao do ST_IDLE; o lado da cache de escrita continua ao vivo.
+	-- Registered read-block page for the write-cache merge.
+	-- Only changes when ST_IDLE accepts a request; the write-cache side stays live.
 	process(rclk)begin
 		if rising_edge(rclk) then
 			if(ram_ce='1')then
@@ -751,7 +751,7 @@ begin
 				end if;
 				lfec_rd:=lfec_rd(1 downto 0) & fec_rd;
 				lfec_wr:=lfec_wr(1 downto 0) & fec_wr;
-				-- Troca de pagina de video registrada (tira os comparadores do cone de enable do ST_IDLE)
+				-- Registered video page-change detection (keeps comparators out of the ST_IDLE enable cone)
 				if(g00_rd='1' and g00_addr(awidth-1 downto 9)/=g00addrh)then g00_need<='1'; else g00_need<='0'; end if;
 				if(g01_rd='1' and g01_addr(awidth-1 downto 9)/=g01addrh)then g01_need<='1'; else g01_need<='0'; end if;
 				if(g02_rd='1' and g02_addr(awidth-1 downto 9)/=g02addrh)then g02_need<='1'; else g02_need<='0'; end if;
@@ -762,7 +762,7 @@ begin
 				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh)then g12_need<='1'; else g12_need<='0'; end if;
 				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh)then g13_need<='1'; else g13_need<='0'; end if;
 				if(t1_rd='1' and t1_addr(awidth-3 downto 6)/=t1addrh)then t1_need<='1'; else t1_need<='0'; end if;
-				-- Hazard CPU/video registrado (mesmo retrato de 1 ciclo do gXX_need)
+				-- Registered CPU/video hazard (same 1-cycle snapshot as gXX_need)
 				if(g00_rd='1' and g00_addr(awidth-1 downto 9)/=g00addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g00_addr(awidth-1 downto 9))then g00_hz<='1'; else g00_hz<='0'; end if;
 				if(g01_rd='1' and g01_addr(awidth-1 downto 9)/=g01addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g01_addr(awidth-1 downto 9))then g01_hz<='1'; else g01_hz<='0'; end if;
 				if(g02_rd='1' and g02_addr(awidth-1 downto 9)/=g02addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g02_addr(awidth-1 downto 9))then g02_hz<='1'; else g02_hz<='0'; end if;
@@ -771,7 +771,7 @@ begin
 				if(g11_rd='1' and g11_addr(awidth-1 downto 9)/=g11addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g11_addr(awidth-1 downto 9))then g11_hz<='1'; else g11_hz<='0'; end if;
 				if(g12_rd='1' and g12_addr(awidth-1 downto 9)/=g12addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g12_addr(awidth-1 downto 9))then g12_hz<='1'; else g12_hz<='0'; end if;
 				if(g13_rd='1' and g13_addr(awidth-1 downto 9)/=g13addrh and bwaddr_sel(awidth-brsize-1 downto 9-brsize)=g13_addr(awidth-1 downto 9))then g13_hz<='1'; else g13_hz<='0'; end if;
-				-- Fast clear: flag e endereco registrados juntos (mesmo retrato de 1 ciclo)
+				-- Fast clear: flag and address registered together (same 1-cycle snapshot)
 				if(g0_caddr/=g0caddrh and g0_clear='1')then g0_clneed<='1'; else g0_clneed<='0'; end if;
 				g0_caddr_q<=g0_caddr;
 				if(g1_caddr/=g1caddrh and g1_clear='1')then g1_clneed<='1'; else g1_clneed<='0'; end if;
@@ -1396,8 +1396,8 @@ begin
 			end if;
 		end if;
 	end process;
-	-- Atualizacao do LRU atrasada 1 ciclo: tira a comparacao de tag do cone do prio.
-	-- O brack fica ativo durante toda a leitura e a atualizacao e idempotente.
+	-- LRU update delayed by 1 cycle: keeps the tag compare out of the prio cone.
+	-- brack stays active for the whole read and the update is idempotent.
 	process(rclk)begin
 		if rising_edge(rclk) then
 			if(ram_ce='1')then

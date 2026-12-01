@@ -309,8 +309,8 @@ begin
 	end process;
 
 	sp_clr<=bg0wr;
-	-- Linha de sprite registrada: vaddr so muda no hcomp e a primeira
-	-- comparacao (scan_check) ocorre no minimo 2 bordas depois.
+	-- Registered sprite line: vaddr only changes on hcomp and the first
+	-- comparison (scan_check) happens at least 2 edges later.
 	process(clk) begin
 		if rising_edge(clk) then
 			linenum_adj<=linenum;

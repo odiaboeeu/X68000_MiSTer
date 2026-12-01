@@ -45,6 +45,6 @@ set_false_path -to {emu:emu|X68K_top:X68K_top|memcont:RAM|cachecont:CACHEC|cache
 set_multicycle_path -end -setup 4 -to [get_registers {*|em3802:midi|interp_spacing[*] *|em3802:midi|interp_countdown[*]}]
 set_multicycle_path -end -hold 3 -to [get_registers {*|em3802:midi|interp_spacing[*] *|em3802:midi|interp_countdown[*]}]
 
-# grpal: porta B das gpram e so leitura (wren_b='0' fixo); o arco read-during-write
-# a partir do portb_we_reg nunca ocorre. Vale para qualquer destino (LBUFWD_Q*, VLBUF, etc.).
+# grpal: gpram port B is read-only (wren_b tied to '0'); the read-during-write arc
+# from portb_we_reg never occurs. Applies to any destination (LBUFWD_Q*, VLBUF, etc.).
 set_false_path -from [get_keepers {*|grpal:gpal|gpram:*|*~portb_we_reg}]
